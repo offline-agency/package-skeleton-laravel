@@ -48,16 +48,12 @@ function title_case(string $subject): string {
 }
 
 function replace_in_file(string $file, array $replacements): void {
-    $contents = file_get_contents($file);
+    // The shared workflow path contains the lowercase package placeholder "skeleton".
+    $workflowPath = 'offline-agency/package-skeleton-laravel/.github/workflows/release.yml@';
+    $parts = explode($workflowPath, file_get_contents($file));
+    $parts = str_replace(array_keys($replacements), array_values($replacements), $parts);
 
-    file_put_contents(
-        $file,
-        str_replace(
-            array_keys($replacements),
-            array_values($replacements),
-            $contents
-        )
-    );
+    file_put_contents($file, implode($workflowPath, $parts));
 }
 
 function remove_prefix(string $prefix, string $content): string {
