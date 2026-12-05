@@ -36,15 +36,10 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
           coverage: none
 
-      - name: Check the release workflow in a generated package
-        if: github.event.repository.is_template && matrix.os == 'ubuntu-latest' && matrix.stability == 'prefer-stable'
+      - name: Configure and verify a package from the template
+        if: github.event.repository.is_template
         shell: bash
         run: |
-          target=$(mktemp -d)
-          git archive HEAD | tar -x -C "$target"
-          cd "$target"
-          git init -q
-          git remote add origin https://github.com/example/demo-package.git
           printf '%s\n' Developer dev@example.test developer Example Example demo-package Demo demo y n n | php configure.php
           grep -Fxq '    uses: offline-agency/package-skeleton-laravel/.github/workflows/release.yml@release-workflow-v1' .github/workflows/run-tests.yml
           test -f src/Demo.php
